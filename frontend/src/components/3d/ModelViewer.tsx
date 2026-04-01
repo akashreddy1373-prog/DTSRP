@@ -49,7 +49,7 @@ function RealModel({ url, layers }: { url: string, layers?: any[] }) {
     };
 
     // Find if we have a description for this hovered part
-    let currentHoverLayer = layers?.find(l => 
+    const currentHoverLayer = layers?.find(l => 
         hoveredPart && l.layerName.toLowerCase().includes(hoveredPart.toLowerCase()) || 
         hoveredPart && hoveredPart.toLowerCase().includes(l.layerName.toLowerCase())
     );

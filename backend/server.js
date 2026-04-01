@@ -16,7 +16,10 @@ const app = express();
 app.use(helmet());
 app.use(cors({ origin: process.env.FRONTEND_URL || '*', credentials: true }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+const path = require('path');
+app.use('/videos', express.static(path.join(__dirname, 'public/videos')));
 
 // Routes
 // Assuming auth.routes is existing or just let it pass if not fully implemented in this task
@@ -27,6 +30,7 @@ try {
 }
 
 app.use('/api/models', require('./routes/model.routes'));
+app.use('/api/objects', require('./routes/object.routes'));
 
 app.get('/api/health', (req, res) => {
     const isConnected = mongoose.connection.readyState === 1;

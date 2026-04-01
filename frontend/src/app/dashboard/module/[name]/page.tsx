@@ -23,6 +23,12 @@ export default function ModulePage() {
     const [generationStep, setGenerationStep] = useState(1);
     const [error, setError] = useState('');
 
+    const [selectedModes, setSelectedModes] = useState({
+        interactive: true,
+        video: false,
+        audio: false
+    });
+
     useEffect(() => {
         let isMounted = true;
         setIsLoading(true);
@@ -38,14 +44,19 @@ export default function ModulePage() {
                 }
 
                 if (data.status === 'generating') {
-                    setIsGenerating(true);
-                    setGenerationMessage(data.message || 'Initializing generation...');
-                    setGenerationStep(data.pipelineStep || 1);
-                    setIsLoading(false);
-                    return pollGenerationStatus();
+                    if (isMounted) {
+                        setIsGenerating(true);
+                        setGenerationMessage(data.message || 'Initializing generation...');
+                        setGenerationStep(data.pipelineStep || 1);
+                        setIsLoading(false);
+                        pollGenerationStatus();
+                    }
+                    return;
                 }
 
-                setModelData(data);
+                if (isMounted) {
+                    setModelData(data);
+                }
                 
                 // Fetch recommendations
                 const recsRes = await fetch(`http://127.0.0.1:5000/api/models/recommendations?topic=${encodeURIComponent(moduleName)}&exclude=${encodeURIComponent(moduleName)}`);
@@ -65,12 +76,16 @@ export default function ModulePage() {
                 const statusData = await res.json();
 
                 if (statusData.status === 'generating') {
-                    setGenerationMessage(statusData.message);
-                    setGenerationStep(statusData.pipelineStep);
-                    setTimeout(pollGenerationStatus, 2000);
+                    if (isMounted) {
+                        setGenerationMessage(statusData.message);
+                        setGenerationStep(statusData.pipelineStep);
+                        setTimeout(pollGenerationStatus, 2000);
+                    }
                 } else if (statusData.status === 'complete') {
-                    setIsGenerating(false);
-                    setModelData(statusData.result);
+                    if (isMounted) {
+                        setIsGenerating(false);
+                        setModelData(statusData.result);
+                    }
                     // Fetch recommendations after completed
                     const recsRes = await fetch(`http://127.0.0.1:5000/api/models/recommendations?topic=${encodeURIComponent(moduleName)}&exclude=${encodeURIComponent(moduleName)}`);
                     const recsJson = await recsRes.json();
@@ -90,6 +105,26 @@ export default function ModulePage() {
 
         return () => { isMounted = false; };
     }, [moduleName]);
+
+    const toggleMode = (mode: keyof typeof selectedModes) => {
+        setSelectedModes(prev => ({ ...prev, [mode]: !prev[mode] }));
+    };
+
+    const handleStartLearning = () => {
+        const title = modelData?.name || modelData?.objectName || moduleName;
+        const modelToRoute = encodeURIComponent(title);
+
+        // Simple routing logic: prioritize interactive if selected, otherwise follow hierarchy
+        if (selectedModes.interactive) {
+            router.push(`/interactive-3d/${modelToRoute}`);
+        } else if (selectedModes.video) {
+            router.push(`/video-explanation/${modelToRoute}`);
+        } else if (selectedModes.audio) {
+            router.push(`/audio-explanation/${modelToRoute}`);
+        } else {
+            alert("Please select at least one learning mode.");
+        }
+    };
 
     if (isLoading) {
         return (
@@ -165,15 +200,16 @@ export default function ModulePage() {
         );
     }
 
-    const title = modelData.name || modelData.objectName || moduleName;
+    const title = modelData?.name || modelData?.objectName || moduleName;
+    const modelToRoute = encodeURIComponent(title);
 
     return (
-        <div className="min-h-screen pb-20 pt-6 px-4 md:px-8 max-w-[1600px] mx-auto">
+        <div className="min-h-screen pb-20 pt-6 px-4 md:px-8 max-w-[1700px] mx-auto">
             {/* Header */}
             <motion.div 
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center justify-between mb-8"
+                className="flex items-center justify-between mb-8 pb-4 border-b border-white/10"
             >
                 <div className="flex items-center space-x-4">
                     <Link href="/dashboard">
@@ -184,150 +220,180 @@ export default function ModulePage() {
                     <div>
                         <div className="flex items-center space-x-2">
                             <span className="text-xs font-mono px-2 py-0.5 rounded-full border border-cyan-800 bg-cyan-950/50 text-cyan-400 uppercase tracking-wider">
-                                {modelData.category || "General"}
+                                {modelData.category || "Verified Subject"}
                             </span>
                         </div>
-                        <h1 className="text-4xl md:text-5xl font-bold font-outfit text-white leading-tight">
+                        <h1 className="text-4xl md:text-5xl font-bold font-outfit text-white leading-tight mt-1">
                             {title}
                         </h1>
                     </div>
                 </div>
             </motion.div>
 
-            {/* Split Layout: 3D Model (Left 65%) | Video (Right 35%) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-                {/* 3D Model Panel */}
-                <motion.div 
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="lg:col-span-8 h-[50vh] lg:h-[70vh] glass-panel rounded-3xl border border-white/10 overflow-hidden relative shadow-[0_8px_32px_rgba(0,255,255,0.05)]"
-                >
-                    <div className="absolute top-4 left-4 z-10 flex items-center space-x-2 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-                        <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                        <span className="text-xs font-medium text-cyan-100">Interactive 3D View</span>
-                    </div>
+            {/* Hub Layout: Left (3D + Audio) | Right (Video + Start Button) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+                
+                {/* LEFT COLUMN - 65% */}
+                <div className="lg:col-span-8 flex flex-col space-y-8">
                     
-                    {modelData.modelURL ? (
-                        <ModelViewer modelUrl={title} layers={modelData.layers} />
-                    ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-cyan-500/50">
-                            <Box className="w-16 h-16 mb-4 opacity-50" />
-                            <p className="font-outfit text-xl">3D Model Unavailable</p>
+                    {/* SECTION 1: INTERACTIVE 3D OBJECT (Largest Card) */}
+                    <motion.div 
+                        initial={{ opacity: 0, x: -30 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        className="h-[60vh] glass-panel rounded-3xl border border-white/20 overflow-hidden relative shadow-[0_8px_32px_rgba(0,255,255,0.08)] group cursor-pointer"
+                        onClick={() => router.push(`/interactive-3d/${modelToRoute}`)}
+                    >
+                        {/* Overlay to prompt user to click */}
+                        <div className="absolute inset-0 z-20 hover:bg-black/10 transition-colors flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
+                             <div className="bg-cyan-500/90 text-black px-6 py-3 rounded-full font-bold flex items-center shadow-[0_0_20px_rgba(0,255,255,0.6)] transform translate-y-4 group-hover:translate-y-0 transition-transform">
+                                <Box className="w-5 h-5 mr-2" /> Enter Interactive Mode
+                             </div>
                         </div>
-                    )}
-                </motion.div>
 
-                {/* Video Narration Panel */}
-                <motion.div 
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="lg:col-span-4 h-[40vh] lg:h-[70vh] flex flex-col space-y-4"
-                >
-                    <div className="flex-1 glass-panel rounded-3xl border border-white/10 overflow-hidden relative shadow-[0_8px_32px_rgba(168,85,247,0.05)] flex flex-col">
-                        <div className="p-4 border-b border-white/10 bg-white/5 flex items-center justify-between">
-                            <h3 className="text-white font-medium flex items-center">
-                                <Play className="w-4 h-4 mr-2 text-purple-400" />
-                                Explainer Video
-                            </h3>
-                            <span className="text-xs bg-purple-900/40 text-purple-300 px-2 py-1 rounded border border-purple-500/30">Auto-narration</span>
+                        <div className="absolute top-4 left-4 z-10 flex flex-col space-y-1">
+                            <div className="flex items-center space-x-2 bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl border border-cyan-500/30">
+                                <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
+                                <span className="text-sm font-semibold text-cyan-100">Interactive {title} Model</span>
+                            </div>
                         </div>
-                        <div className="flex-1 relative bg-black/60 filter brightness-110">
+                        
+                        {modelData.modelURL ? (
+                            <div className="w-full h-full pointer-events-none">
+                                <ModelViewer modelUrl={title} layers={modelData.layers} />
+                            </div>
+                        ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center text-cyan-500/50 bg-black/60">
+                                <Box className="w-16 h-16 mb-4 opacity-50" />
+                                <p className="font-outfit text-xl">3D Model Verification Pending...</p>
+                            </div>
+                        )}
+                    </motion.div>
+
+                    {/* SECTION 2: AUDIO EXPLANATION */}
+                    <motion.div 
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        onClick={() => router.push(`/audio-explanation/${modelToRoute}`)}
+                        className="glass-panel p-6 rounded-3xl border border-cyan-900 overflow-hidden relative group cursor-pointer hover:border-cyan-500 transition-colors bg-gradient-to-r from-black to-cyan-950/20"
+                    >
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-4">
+                                <div className="w-12 h-12 rounded-full bg-cyan-900/50 flex items-center justify-center border border-cyan-500/30 group-hover:bg-cyan-800 transition-colors">
+                                    <Play className="w-6 h-6 text-cyan-400 ml-1" />
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-bold text-white font-outfit">Audio Explanation</h3>
+                                    <p className="text-gray-400 text-sm mt-1">Listen to a detailed breakdown of the {title}</p>
+                                </div>
+                            </div>
+                            <Button className="bg-transparent border border-cyan-500 text-cyan-400 group-hover:bg-cyan-900/50 rounded-full px-6">
+                                Listen Audio
+                            </Button>
+                        </div>
+                    </motion.div>
+                </div>
+
+                {/* RIGHT COLUMN - 35% */}
+                <div className="lg:col-span-4 flex flex-col space-y-8">
+                    
+                    {/* SECTION 3: 3D VIDEO EXPLANATION */}
+                    <motion.div 
+                        initial={{ opacity: 0, x: 30 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.1 }}
+                        className="h-[45vh] lg:h-[450px] glass-panel rounded-3xl border border-purple-900/50 overflow-hidden relative shadow-[0_8px_32px_rgba(168,85,247,0.08)] flex flex-col"
+                    >
+                        <div className="p-4 border-b border-white/5 bg-black/40 flex items-center justify-between z-10 relative">
+                            <h3 className="text-white font-medium flex items-center text-lg">
+                                <Sparkles className="w-5 h-5 mr-2 text-purple-400" />
+                                3D Video Explanation
+                            </h3>
+                            <span className="text-xs bg-purple-900/40 text-purple-300 px-2 py-1 rounded-full border border-purple-500/30">Verified Media</span>
+                        </div>
+                        
+                        <div className="flex-1 relative bg-black/80 flex flex-col items-center justify-center p-6 text-center">
                             {(modelData.videoExplanationUrl || modelData.videoURL) ? (
-                                <VideoPlayer videoUrl={modelData.videoExplanationUrl || modelData.videoURL} title={title} />
+                                <div className="w-full h-full relative group flex flex-col border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+                                    <div className="absolute inset-0 pointer-events-none">
+                                        <VideoPlayer videoUrl={modelData.videoExplanationUrl || modelData.videoURL} title={title} />
+                                    </div>
+                                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center space-y-3 z-20">
+                                        <Link href={`/video-explanation/${modelToRoute}`}>
+                                            <Button className="bg-purple-600 hover:bg-purple-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.6)] px-8 py-3 rounded-full font-bold">
+                                                <Play className="w-5 h-5 mr-2 fill-current" /> Watch Video
+                                            </Button>
+                                        </Link>
+                                    </div>
+                                </div>
                             ) : (
-                                <div className="w-full h-full flex flex-col items-center justify-center text-purple-500/50">
-                                    <Play className="w-12 h-12 mb-4 opacity-50" />
-                                    <p className="font-outfit text-lg">Narration Unavailable</p>
+                                <div className="space-y-4">
+                                    <div className="w-20 h-20 mx-auto rounded-full bg-purple-900/30 flex items-center justify-center border border-purple-500/20">
+                                        <Play className="w-10 h-10 text-purple-400 ml-1 opacity-80" />
+                                    </div>
+                                    <p className="text-sm text-gray-400 max-w-[200px] mx-auto leading-relaxed">
+                                        Procedurally generate an animated, narrated architectural breakdown linking directly to the actual 3D components.
+                                    </p>
+                                    <Link href={`/video-explanation/${modelToRoute}`} className="inline-block pt-2">
+                                        <Button className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)] border-0 rounded-full px-6">
+                                            <Sparkles className="w-4 h-4 mr-2" /> Generate Video
+                                        </Button>
+                                    </Link>
                                 </div>
                             )}
                         </div>
-                    </div>
-                    
-                    {/* Quick Stats or Interactive Tooltip Mini-panel */}
-                    <div className="h-24 glass-panel rounded-2xl border border-white/10 p-4 flex items-center justify-center bg-gradient-to-r from-cyan-950/30 to-purple-950/30">
-                        <p className="text-sm text-center text-cyan-200/70 italic flex items-center">
-                            <Sparkles className="w-4 h-4 mr-2 text-yellow-400" />
-                            Hover over parts of the 3D model to see detailed structural information.
-                        </p>
-                    </div>
-                </motion.div>
+                    </motion.div>
+
+                    {/* SECTION 4: LEARNING MODE SELECTOR */}
+                    <motion.div 
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.3 }}
+                        className="glass-panel p-6 rounded-3xl border border-white/10 flex-1 flex flex-col justify-between"
+                    >
+                        <div>
+                            <h3 className="text-2xl font-bold text-white font-outfit mb-2">Learning Modes</h3>
+                            <p className="text-sm text-gray-400 mb-6 font-light leading-relaxed">Customize your learning experience by combining interactive models, videos, and auditory explanations.</p>
+                            
+                            <div className="space-y-3">
+                                {[
+                                    { id: 'interactive', label: '3D Interactive Model', desc: 'Hands-on exploration', color: 'cyan' },
+                                    { id: 'video', label: 'Animated Video', desc: 'Visual guided tour', color: 'purple' },
+                                    { id: 'audio', label: 'Audio Narration', desc: 'Auditory focus', color: 'green' }
+                                ].map((mode) => {
+                                    const isChecked = selectedModes[mode.id as keyof typeof selectedModes];
+                                    return (
+                                        <label 
+                                            key={mode.id} 
+                                            className={`flex items-start p-3 rounded-xl border cursor-pointer transition-all duration-300
+                                                ${isChecked ? `bg-${mode.color}-950/40 border-${mode.color}-500/50` : 'bg-white/5 border-transparent hover:bg-white/10'}`}
+                                            onClick={(e) => { e.preventDefault(); toggleMode(mode.id as keyof typeof selectedModes); }}
+                                        >
+                                            <div className={`w-5 h-5 mt-0.5 rounded flex-shrink-0 flex items-center justify-center border transition-colors
+                                                ${isChecked ? `bg-${mode.color}-500 border-${mode.color}-400` : 'bg-black/50 border-gray-600'}`}
+                                            >
+                                                {isChecked && <div className="w-2.5 h-2.5 bg-black rounded-[1px]" />}
+                                            </div>
+                                            <div className="ml-3">
+                                                <p className={`font-semibold text-sm ${isChecked ? 'text-white' : 'text-gray-300'}`}>{mode.label}</p>
+                                                <p className="text-xs text-gray-500">{mode.desc}</p>
+                                            </div>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <Button 
+                            onClick={handleStartLearning}
+                            className="w-full mt-6 py-4 h-auto text-lg font-bold bg-white text-black hover:bg-gray-200 rounded-xl shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-transform hover:scale-[1.02]"
+                        >
+                            Start Learning
+                        </Button>
+                    </motion.div>
+
+                </div>
             </div>
-
-            {/* Concept Summary & Details */}
-            <motion.div 
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12"
-            >
-                <div className="glass-panel p-8 rounded-3xl border border-white/10">
-                    <div className="flex items-center space-x-3 mb-6">
-                        <div className="p-2 bg-cyan-900/30 rounded-lg border border-cyan-500/30">
-                            <BookOpen className="w-5 h-5 text-cyan-400" />
-                        </div>
-                        <h2 className="text-2xl font-bold text-white font-outfit">Concept Overview</h2>
-                    </div>
-                    <p className="text-lg text-gray-300 leading-relaxed font-light">
-                        {modelData.description || "Detailed description for this module is currently being generated. Check back shortly for complete structural overviews."}
-                    </p>
-                </div>
-
-                <div className="glass-panel p-8 rounded-3xl border border-white/10">
-                    <div className="flex items-center space-x-3 mb-6">
-                        <div className="p-2 bg-purple-900/30 rounded-lg border border-purple-500/30">
-                            <Layers className="w-5 h-5 text-purple-400" />
-                        </div>
-                        <h2 className="text-2xl font-bold text-white font-outfit">Key Components</h2>
-                    </div>
-                    {modelData.layers && modelData.layers.length > 0 ? (
-                        <ul className="space-y-4">
-                            {modelData.layers.map((layer: any, idx: number) => (
-                                <li key={idx} className="flex flex-col">
-                                    <span className="text-cyan-300 font-semibold text-lg">{layer.layerName}</span>
-                                    <span className="text-gray-400 text-sm mt-1">{layer.layerDescription}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="text-gray-400 italic">Component breakdown not available for this module.</p>
-                    )}
-                </div>
-            </motion.div>
-
-            {/* AI Recommendations */}
-            {recommendations.length > 0 && (
-                <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.5, duration: 1 }}
-                    className="border-t border-white/10 pt-12"
-                >
-                    <div className="flex items-center space-x-3 mb-8">
-                        <Sparkles className="w-6 h-6 text-yellow-400" />
-                        <h2 className="text-3xl font-bold text-white font-outfit">You may also like</h2>
-                    </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {recommendations.map((rec, idx) => (
-                            <Link href={`/dashboard/module/${encodeURIComponent(rec.name)}`} key={idx}>
-                                <div className="glass-panel p-6 rounded-2xl border border-white/10 hover:border-cyan-500/50 hover:bg-white/5 transition-all duration-300 group cursor-pointer">
-                                    <span className="text-xs px-2 py-1 rounded bg-black/40 text-gray-400 font-mono mb-3 inline-block border border-white/5">
-                                        {rec.category}
-                                    </span>
-                                    <h3 className="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">
-                                        {rec.name}
-                                    </h3>
-                                    <div className="mt-4 text-cyan-500/50 text-sm group-hover:translate-x-2 transition-transform flex items-center">
-                                        Explore <ArrowLeft className="w-4 h-4 ml-1 rotate-180" />
-                                    </div>
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
-                </motion.div>
-            )}
 
             <AIAssistant />
         </div>

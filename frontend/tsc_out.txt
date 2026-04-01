@@ -1,0 +1,6 @@
+src/app/audio-explanation/[name]/page.tsx(9,10): error TS2305: Module '"@/components/video/AudioNarration"' has no exported member 'speakText'.
+src/app/audio-explanation/[name]/page.tsx(9,21): error TS2305: Module '"@/components/video/AudioNarration"' has no exported member 'pauseSpeech'.
+src/app/audio-explanation/[name]/page.tsx(9,34): error TS2305: Module '"@/components/video/AudioNarration"' has no exported member 'resumeSpeech'.
+src/app/audio-explanation/[name]/page.tsx(9,48): error TS2305: Module '"@/components/video/AudioNarration"' has no exported member 'stopSpeech'.
+src/app/audio-explanation/[name]/page.tsx(9,60): error TS2305: Module '"@/components/video/AudioNarration"' has no exported member 'getSpeechSynthesisStatus'.
+src/app/dashboard/audio/page.tsx(8,29): error TS2307: Cannot find module '@/components/media/AudioPlayer' or its corresponding type declarations.

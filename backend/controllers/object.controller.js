@@ -1,6 +1,5 @@
 const ObjectModel = require('../models/Object');
 const mongoose = require('mongoose');
-const ObjectModel = require('../models/Model');
 const pipelineService = require('../services/pipeline.service');
 
 const mockData = {
@@ -111,8 +110,29 @@ const mockData = {
     }
 };
 
+const SearchHistory = require('../models/SearchHistory');
+
 exports.getObjectByName = async (req, res) => {
     const name = req.params.name;
+    const userId = req.user ? req.user._id : null; 
+    const ipAddress = req.ip || req.connection.remoteAddress;
+
+    // Helper to log search history
+    const logSearch = async (objectFound, objectId = null) => {
+        if (mongoose.connection.readyState === 1) {
+            try {
+                await SearchHistory.create({
+                    userId,
+                    searchTerm: name,
+                    objectFound,
+                    objectId,
+                    ipAddress
+                });
+            } catch (err) {
+                console.error("Failed to log search history:", err);
+            }
+        }
+    };
 
     // Check Mock Data First
     const lowerName = name.toLowerCase();
@@ -122,6 +142,9 @@ exports.getObjectByName = async (req, res) => {
         let responseObj = mockData[objectKey];
         responseObj.videoURL = responseObj.videoURL || null;
         responseObj.audioURL = responseObj.audioURL || null;
+        
+        // Asynchronously log finding
+        logSearch(true);
         return res.json(responseObj);
     }
 
@@ -135,12 +158,17 @@ exports.getObjectByName = async (req, res) => {
                 const responseObj = dbObj.toObject ? dbObj.toObject() : { ...dbObj._doc };
                 responseObj.videoURL = responseObj.videoURL || null;
                 responseObj.audioURL = responseObj.audioURL || null;
+                
+                logSearch(true, dbObj._id);
                 return res.json(responseObj);
             }
         }
     } catch (e) {
         console.log("DB lookup skipped, using auto-generator");
     }
+
+    // Log that we are initiating fallback generation (not found in DB yet)
+    logSearch(false);
 
     // START GENERATION PIPELINE
     const status = pipelineService.checkStatus(name);
@@ -238,6 +266,47 @@ exports.getRecommendations = async (req, res) => {
             { name: "Solar System", category: "Astronomy" },
             { name: "Human Brain", category: "Biology" }
         ]);
+    }
+};
+
+// Next-Gen Feature: Save Generated Video
+exports.uploadGeneratedVideo = async (req, res) => {
+    try {
+        const name = req.params.name;
+        if (!req.file) {
+            return res.status(400).json({ error: 'No video file provided' });
+        }
+
+        // The path relative to public folder (e.g., /videos/Atom-xxxx.webm)
+        const videoURL = `/videos/${req.file.filename}`;
+
+        // 1. Update MockData if it exists there
+        const lowerName = name.toLowerCase();
+        const objectKey = Object.keys(mockData).find(key => key.toLowerCase() === lowerName);
+        if (objectKey) {
+            if (!mockData[objectKey].videoURL || mockData[objectKey].videoURL.includes('mp4')) {
+                mockData[objectKey].videoURL = videoURL;
+            }
+        }
+
+        // 2. Update Database if connected
+        if (mongoose.connection.readyState === 1) {
+            await ObjectModel.findOneAndUpdate(
+                { objectName: { $regex: new RegExp(`^${name}$`, 'i') } },
+                { $set: { videoURL: videoURL } },
+                { new: true, upsert: true }
+            );
+        }
+
+        pipelineService.completeGeneration(name);
+
+        return res.status(200).json({ 
+            message: 'Video cached successfully',
+            videoURL: videoURL
+        });
+    } catch (err) {
+        console.error("Error uploading video:", err);
+        return res.status(500).json({ error: 'Server error saving video' });
     }
 };
 

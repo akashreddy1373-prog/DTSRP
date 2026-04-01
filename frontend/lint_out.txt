@@ -1,0 +1,343 @@
+
+> frontend@0.1.0 lint
+> eslint
+
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\audio-explanation\[name]\page.tsx
+    6:57  warning  'Volume2' is defined but never used                                                                                                                                                @typescript-eslint/no-unused-vars
+    6:66  warning  'Sparkles' is defined but never used                                                                                                                                               @typescript-eslint/no-unused-vars
+    7:8   warning  'Link' is defined but never used                                                                                                                                                   @typescript-eslint/no-unused-vars
+   16:48  error    Unexpected any. Specify a different type                                                                                                                                           @typescript-eslint/no-explicit-any
+   50:49  error    Unexpected any. Specify a different type                                                                                                                                           @typescript-eslint/no-explicit-any
+   56:27  error    Unexpected any. Specify a different type                                                                                                                                           @typescript-eslint/no-explicit-any
+  134:8   warning  React Hook useEffect has missing dependencies: 'handleNextSegment', 'isPlaying', 'scriptSegments', and 'startProgressTracker'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\audio\page.tsx
+  19:9   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\audio\page.tsx:19:9
+  17 |
+  18 |     useEffect(() => {
+> 19 |         setLoading(true);
+     |         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  20 |         fetch(`http://127.0.0.1:5000/api/models/${encodeURIComponent(objectQuery)}`)
+  21 |             .then(res => {
+  22 |                 if (!res.ok) throw new Error("Object not found");  react-hooks/set-state-in-effect
+  36:20  warning  'err' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\layout.tsx
+  26:26  warning  'e' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  32:13  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\layout.tsx:32:13
+  30 |                 }
+  31 |             }
+> 32 |             setIsLoading(false);
+     |             ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  33 |         }
+  34 |     }, [isAuthenticated, login, router]);
+  35 |  react-hooks/set-state-in-effect
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\model\page.tsx
+  16:50  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  18:12  warning  'error' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  20:42  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-explicit-any
+  23:9   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\model\page.tsx:23:9
+  21 |
+  22 |     useEffect(() => {
+> 23 |         setLoading(true);
+     |         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  24 |         fetch(`http://127.0.0.1:5000/api/models/${encodeURIComponent(objectQuery)}`)
+  25 |             .then(res => {
+  26 |                 if (!res.ok) throw new Error("Object not found.");  react-hooks/set-state-in-effect
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\module\[name]\page.tsx
+    6:31  warning  'BookOpen' is defined but never used                                                                                                                                                        @typescript-eslint/no-unused-vars
+    6:41  warning  'Layers' is defined but never used                                                                                                                                                          @typescript-eslint/no-unused-vars
+   18:48  error    Unexpected any. Specify a different type                                                                                                                                                    @typescript-eslint/no-explicit-any
+   19:12  warning  'recommendations' is assigned a value but never used                                                                                                                                        @typescript-eslint/no-unused-vars
+   19:60  error    Unexpected any. Specify a different type                                                                                                                                                    @typescript-eslint/no-explicit-any
+   22:12  warning  'generationMessage' is assigned a value but never used                                                                                                                                      @typescript-eslint/no-unused-vars
+   54:27  error    Unexpected any. Specify a different type                                                                                                                                                    @typescript-eslint/no-explicit-any
+   81:27  error    Unexpected any. Specify a different type                                                                                                                                                    @typescript-eslint/no-explicit-any
+   92:8   warning  React Hook useEffect has a missing dependency: 'isGenerating'. Either include it or remove the dependency array                                                                             react-hooks/exhaustive-deps
+  171:47  error    React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?  react-hooks/rules-of-hooks
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\page.tsx
+  3:10  warning  'useState' is defined but never used  @typescript-eslint/no-unused-vars
+  9:10  warning  'Button' is defined but never used    @typescript-eslint/no-unused-vars
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\video\page.tsx
+  18:42  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            @typescript-eslint/no-explicit-any
+  21:9   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\dashboard\video\page.tsx:21:9
+  19 |
+  20 |     useEffect(() => {
+> 21 |         setLoading(true);
+     |         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  22 |         fetch(`http://127.0.0.1:5000/api/models/${encodeURIComponent(objectQuery)}`)
+  23 |             .then(res => {
+  24 |                 if (!res.ok) throw new Error("Object not found");  react-hooks/set-state-in-effect
+  39:20  warning  'err' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\interactive-3d\[name]\page.tsx
+   7:8   warning  'Link' is defined but never used          @typescript-eslint/no-unused-vars
+  15:48  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  34:27  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  67:46  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  76:54  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\login\page.tsx
+   49:18  warning  'error' is defined but never used                                @typescript-eslint/no-unused-vars
+  111:24  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\signup\page.tsx
+  67:18  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\app\video-explanation\[name]\page.jsx
+  12:14  warning  'e' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\AtomModel.tsx
+   42:32  warning  'e' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  100:32  warning  'e' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  128:13  warning  'camera' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  138:46  error    Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\AtomModel.tsx:138:46
+  136 |
+  137 |         for (let i = 0; i < protonCount; i++) {
+> 138 |             const r = coreRadius * Math.cbrt(Math.random());
+      |                                              ^^^^^^^^^^^^^ Cannot call impure function
+  139 |             const theta = Math.random() * 2 * Math.PI;
+  140 |             const phi = Math.acos(2 * Math.random() - 1);
+  141 |             protons.push([                                                      react-hooks/purity
+  139:27  error    Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\AtomModel.tsx:139:27
+  137 |         for (let i = 0; i < protonCount; i++) {
+  138 |             const r = coreRadius * Math.cbrt(Math.random());
+> 139 |             const theta = Math.random() * 2 * Math.PI;
+      |                           ^^^^^^^^^^^^^ Cannot call impure function
+  140 |             const phi = Math.acos(2 * Math.random() - 1);
+  141 |             protons.push([
+  142 |                 r * Math.sin(phi) * Math.cos(theta),                    react-hooks/purity
+  140:39  error    Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\AtomModel.tsx:140:39
+  138 |             const r = coreRadius * Math.cbrt(Math.random());
+  139 |             const theta = Math.random() * 2 * Math.PI;
+> 140 |             const phi = Math.acos(2 * Math.random() - 1);
+      |                                       ^^^^^^^^^^^^^ Cannot call impure function
+  141 |             protons.push([
+  142 |                 r * Math.sin(phi) * Math.cos(theta),
+  143 |                 r * Math.sin(phi) * Math.sin(theta),   react-hooks/purity
+  149:46  error    Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\AtomModel.tsx:149:46
+  147 |
+  148 |         for (let i = 0; i < neutronCount; i++) {
+> 149 |             const r = coreRadius * Math.cbrt(Math.random());
+      |                                              ^^^^^^^^^^^^^ Cannot call impure function
+  150 |             const theta = Math.random() * 2 * Math.PI;
+  151 |             const phi = Math.acos(2 * Math.random() - 1);
+  152 |             neutrons.push([                                                    react-hooks/purity
+  150:27  error    Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\AtomModel.tsx:150:27
+  148 |         for (let i = 0; i < neutronCount; i++) {
+  149 |             const r = coreRadius * Math.cbrt(Math.random());
+> 150 |             const theta = Math.random() * 2 * Math.PI;
+      |                           ^^^^^^^^^^^^^ Cannot call impure function
+  151 |             const phi = Math.acos(2 * Math.random() - 1);
+  152 |             neutrons.push([
+  153 |                 r * Math.sin(phi) * Math.cos(theta),                  react-hooks/purity
+  151:39  error    Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\AtomModel.tsx:151:39
+  149 |             const r = coreRadius * Math.cbrt(Math.random());
+  150 |             const theta = Math.random() * 2 * Math.PI;
+> 151 |             const phi = Math.acos(2 * Math.random() - 1);
+      |                                       ^^^^^^^^^^^^^ Cannot call impure function
+  152 |             neutrons.push([
+  153 |                 r * Math.sin(phi) * Math.cos(theta),
+  154 |                 r * Math.sin(phi) * Math.sin(theta),  react-hooks/purity
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\ModelViewer.tsx
+   11:7    warning  'ModelErrorBoundary' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+   12:24   error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   17:37   warning  'error' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+   17:44   error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   30:61   error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   42:35   error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   52:9    error    'currentHoverLayer' is never reassigned. Use 'const' instead                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                prefer-const
+  126:116  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+  141:26   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\3d\ModelViewer.tsx:141:26
+  139 |
+  140 |     useEffect(() => {
+> 141 |         if (activeLayer) setCurrentLayer(activeLayer);
+      |                          ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  142 |     }, [activeLayer]);
+  143 |
+  144 |     useEffect(() => {  react-hooks/set-state-in-effect
+  212:10   warning  'e' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\media\VideoPlayer.tsx
+  151:37  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\media\VideoPlayer.tsx:151:37
+  149 |
+  150 |                     <div className="text-purple-300 font-mono text-sm whitespace-nowrap">
+> 151 |                         {formatTime(videoRef.current?.currentTime || 0)} / {formatTime(duration)}
+      |                                     ^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  152 |                     </div>
+  153 |
+  154 |                     <button className="text-purple-400 hover:text-purple-300 transition-colors">                    react-hooks/refs
+  151:37  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\media\VideoPlayer.tsx:151:37
+  149 |
+  150 |                     <div className="text-purple-300 font-mono text-sm whitespace-nowrap">
+> 151 |                         {formatTime(videoRef.current?.currentTime || 0)} / {formatTime(duration)}
+      |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  152 |                     </div>
+  153 |
+  154 |                     <button className="text-purple-400 hover:text-purple-300 transition-colors">       react-hooks/refs
+  151:37  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\media\VideoPlayer.tsx:151:37
+  149 |
+  150 |                     <div className="text-purple-300 font-mono text-sm whitespace-nowrap">
+> 151 |                         {formatTime(videoRef.current?.currentTime || 0)} / {formatTime(duration)}
+      |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  152 |                     </div>
+  153 |
+  154 |                     <button className="text-purple-400 hover:text-purple-300 transition-colors">  react-hooks/refs
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\ui\AIAssistant.tsx
+    4:15  warning  'MicOff' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+    4:41  warning  'Loader2' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         @typescript-eslint/no-unused-vars
+   15:35  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   20:61  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   20:98  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   26:61  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   30:17  error    Error: Cannot access variable before it is declared
+
+`handleAIResponse` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\ui\AIAssistant.tsx:30:17
+  28 |                 setTranscript(text);
+  29 |                 setIsListening(false);
+> 30 |                 handleAIResponse(text);
+     |                 ^^^^^^^^^^^^^^^^ `handleAIResponse` accessed before it is declared
+  31 |             };
+  32 |
+  33 |             recognitionRef.current.onerror = (event: any) => {
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\ui\AIAssistant.tsx:57:5
+  55 |     };
+  56 |
+> 57 |     const handleAIResponse = async (text: string) => {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 58 |         const lowerText = text.toLowerCase();
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 59 |         
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 92 |         }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 93 |     };
+     | ^^^^^^^ `handleAIResponse` is declared here
+  94 |
+  95 |     const speak = (text: string) => {
+  96 |         if ('speechSynthesis' in window) {  react-hooks/immutability
+   33:54  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+   43:8   warning  React Hook useEffect has a missing dependency: 'handleAIResponse'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react-hooks/exhaustive-deps
+   90:18  warning  'error' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  130:45  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react/no-unescaped-entities
+  130:58  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react/no-unescaped-entities
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\ui\SmartSearch.tsx
+  113:103  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  113:109  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  113:114  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  113:119  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\video\AtomAnimation.jsx
+   5:25  warning  'useTexture' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+   5:37  warning  'MeshDistortMaterial' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  @typescript-eslint/no-unused-vars
+   6:13  warning  'THREE' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-unused-vars
+  88:17  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  86 |             case 4:
+  87 |                 // Scene 4: Label 1 - Electron
+> 88 |                 setVisibleLabelIndex(0);
+     |                 ^^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  89 |                 gsap.delayedCall(4, () => onSceneChange(5));
+  90 |                 break;
+  91 |             case 5:  react-hooks/set-state-in-effect
+
+C:\DTSRPROJECTFINALLLLL\frontend\src\components\video\VideoExplanationPage.jsx
+  3:27  warning  'useEffect' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 82 problems (49 errors, 33 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+
